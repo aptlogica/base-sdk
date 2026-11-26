@@ -3,7 +3,7 @@
 // Websites: https://www.aptlogica.com | https://www.serenibase.com
 // Support: support@aptlogica.com | support@serenibase.com
 
-import axios, { AxiosInstance, AxiosRequestConfig } from 'axios';
+import axios, { AxiosInstance, AxiosRequestConfig, AxiosResponse } from 'axios';
 import { EventEmitter } from 'eventemitter3';
 import { ClientConfig, StandardResponse } from '../types';
 
@@ -126,11 +126,21 @@ export class HttpClient extends EventEmitter {
       const customError = new Error(errorInfo.message || 'API Error');
       (customError as any).code = errorInfo.code;
       (customError as any).details = errorInfo.details;
+      // some errors also come with a list in data (for example what is wrong with an import file)
+      (customError as any).data = error.response.data.data;
       (customError as any).status = error.response.status;
       return customError;
     }
 
     return error;
+  }
+
+  /**
+   * Sends a request and answers the whole response (status, headers and the data as it came). It is for what
+   * get, post, put, patch and delete cannot give: a file download, or a reply whose status says what it is.
+   */
+  async request<T = any>(config: AxiosRequestConfig): Promise<AxiosResponse<T>> {
+    return this.client.request<T>(config);
   }
 
   async get<T = any>(url: string, config?: AxiosRequestConfig): Promise<StandardResponse<T>> {
