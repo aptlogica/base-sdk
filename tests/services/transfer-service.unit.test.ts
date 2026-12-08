@@ -135,6 +135,34 @@ describe('TransferService', () => {
       expect(form.append).not.toHaveBeenCalledWith('title', expect.anything());
     });
 
+    it('sends the config of a review as a JSON text, when there is one', async () => {
+      const config = { tables: { 'a.csv': { columns: [{ column_name: 'x', title: 'X', uidt: 'number' }] } } };
+      let form = makeForm();
+      await service.importBase('w1', { name: 'a.csv' } as unknown as File, { format: 'csv', config });
+      expect(form.append).toHaveBeenCalledWith('config', JSON.stringify(config));
+
+      form = makeForm();
+      await service.importBase('w1', { name: 'a.zip' } as unknown as File, { format: 'csv' });
+      expect(form.append).not.toHaveBeenCalledWith('config', expect.anything());
+
+      form = makeForm();
+      await service.importBase('w1', { name: 'book.xlsx' } as unknown as File, { format: 'xlsx', config });
+      expect(form.append).toHaveBeenCalledWith('config', JSON.stringify(config));
+
+      form = makeForm();
+      await service.importBase('w1', { name: 'a.json' } as unknown as File, { format: 'json', config });
+      expect(form.append).toHaveBeenCalledWith('config', JSON.stringify(config));
+
+      form = makeForm();
+      const selection = { tables: { t_orders: { include: false } } };
+      await service.importBase('w1', { name: 'a.zip' } as unknown as File, { format: 'sbase', config: selection });
+      expect(form.append).toHaveBeenCalledWith('config', JSON.stringify(selection));
+
+      form = makeForm();
+      await service.importBase('w1', { name: 'a.zip' } as unknown as File, { format: 'sbase' });
+      expect(form.append).not.toHaveBeenCalledWith('config', expect.anything());
+    });
+
     it('does not ask for system columns without data', async () => {
       const form = makeForm();
       await service.importBase('w1', { name: 'a.zip' } as unknown as File, { includeData: false, includeSystemColumns: true });

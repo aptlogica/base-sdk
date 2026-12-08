@@ -100,6 +100,48 @@ export interface ImportJob {
   };
 }
 
+/** One column chosen in the review of a csv import: the same fields the Single CSV import sends */
+export interface ImportCsvColumn {
+  /** The header of the column in the file */
+  column_name: string;
+  /** The title of the field; the header when empty */
+  title: string;
+  /** The field type: text, longText, number, decimal, boolean, currency, percent, year, email, phoneNumber, url, rating or json */
+  uidt: string;
+  /** The settings of the field (as the Single import sends them) */
+  meta?: Record<string, unknown>;
+}
+
+/**
+ * What the review of a csv import chose, by the name of each uploaded file. A file that is named imports only the columns
+ * listed (the ones left out were unchecked), with those titles and types; a file that is not named imports whole.
+ */
+export interface ImportCsvConfig {
+  /** By file name (csv) or sheet name (xlsx) */
+  tables: Record<string, { columns: ImportCsvColumn[]; settings?: ImportCsvSettings }>;
+}
+
+/** The same settings for a csv or an xlsx review */
+export type ImportReviewConfig = ImportCsvConfig;
+
+/** The cleaning switches of one file, the same three the Single CSV import has */
+export interface ImportCsvSettings {
+  remove_duplicate_records: boolean;
+  trim_extra_spaces: boolean;
+  remove_empty_rows: boolean;
+}
+
+/**
+ * What the review of a Sereni Base import chose, by the keys of the file: tables and fields left out (include false) and
+ * their new titles, types (uidt: one of the types of the other reviews) and column defaults. What is not named is imported as
+ * it is in the file; a field that needs something left out goes too.
+ */
+export interface SbaseImportConfig {
+  tables: Record<string, { include?: boolean; title?: string; fields?: Record<string, { include?: boolean; title?: string; uidt?: string; default_value?: string }> }>;
+  /** A row with a value that does not fit the new type of a field is skipped (and logged) instead of stopping the import */
+  skip_failed_rows?: boolean;
+}
+
 export interface ImportBaseOptions {
   /** The title of the new base; the name of the file when empty (several loose csv files: "Imported CSV") */
   title?: string;
@@ -111,6 +153,8 @@ export interface ImportBaseOptions {
   includeSystemColumns?: boolean;
   /** sbase (default), csv, xlsx or json */
   format?: TransferFormat;
+  /** csv, xlsx and json: what a review chose, per file (csv, json) or per sheet (xlsx). sbase: the tables and fields chosen (SbaseImportConfig) */
+  config?: ImportCsvConfig | SbaseImportConfig;
 }
 
 /** An export or an import of a base, as the server lists it for a workspace */

@@ -181,6 +181,10 @@ export class TransferService {
       formData.append('include_automations', String(options.includeAutomations ?? false));
       formData.append('include_system_columns', String((options.includeSystemColumns ?? false) && (options.includeData ?? true)));
     }
+    // what the review of the import chose: per file or sheet (csv, xlsx, json), or the tables and fields of a Sereni Base file
+    if (options.config) {
+      formData.append('config', JSON.stringify(options.config));
+    }
     return this.http.post<ImportJob>(`/workspace/${workspaceId}/import-base`, formData, {
       headers: { 'Content-Type': 'multipart/form-data' },
       signal: requestOptions?.signal,
