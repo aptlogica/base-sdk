@@ -31,6 +31,14 @@ describe('TransferService', () => {
       expect(http.get).toHaveBeenCalledWith('/base/b1/export-dependencies', { signal });
       expect(out).toEqual({ tables: [{ id: 't1', title: 'T' }], dependencies: [] });
     });
+
+    it('keeps what the server says of a link and of a lookup', async () => {
+      const link = { id: 'f1', title: 'Customer', uidt: 'links', linked_table: 'Customers', linked_table_id: 't2', display_column_id: 'c9' };
+      const lookup = { id: 'f2', title: 'Tags', uidt: 'lookup', lookup_of: 'Customers.Tags', lookup_type: 'multiSelect', options: ['A', 'B'] };
+      http.get.mockResolvedValue({ data: { tables: [{ id: 't1', title: 'Orders', fields: [link, lookup] }], dependencies: [] } });
+      const out = await service.getExportDependencies('b1');
+      expect(out.tables[0]?.fields).toEqual([link, lookup]);
+    });
   });
 
   describe('exportBase', () => {
@@ -73,6 +81,16 @@ describe('TransferService', () => {
         filters: { t1: { conditions: [{ column: 'c', operator: 'eq', value: '1' }] } },
       });
       expect(Object.keys(call.data.filters)).toEqual(['t1']);
+    });
+
+    it('sends the logic and the time zone of each condition', async () => {
+      http.request.mockResolvedValue({ status: 202, data: blobOf('{"data":{"id":"j3"}}', 'application/json'), headers: {} });
+      const conditions = [
+        { column: 'd', operator: 'range', value: '{"from":"2026-02-01","to":""}', time_zone: 'Asia/Kolkata' },
+        { column: 'l', operator: 'contains any of', value: '["Acme"]', logic: 'OR' as const, time_zone: 'Asia/Kolkata' },
+      ];
+      await service.exportBase('b1', { filters: { t1: conditions } });
+      expect(http.request.mock.calls[0][0].data.filters).toEqual({ t1: { conditions } });
     });
 
     it('turns an error body that came as a Blob into the error the other calls give', async () => {
