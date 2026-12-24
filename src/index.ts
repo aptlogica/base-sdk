@@ -36,7 +36,8 @@ import { RowService } from './services/row-service';
 import { ViewService } from './services/view-service';
 import { AutomationService } from './services/automation-service';
 import { TableConstraintService } from './services/table-constraint-service';
-import { AdminService } from './services/admin-service';
+
+import { TransferService } from './services/transfer-service';
 
 export class SereniBaseClient {
   private readonly http: HttpClient;
@@ -55,7 +56,7 @@ export class SereniBaseClient {
   public readonly viewService: ViewService;
   public readonly automationService: AutomationService;
   public readonly constraintService: TableConstraintService;
-  public readonly admin: AdminService;
+  public readonly transferService: TransferService;
 
   constructor(config: ClientConfig) {
     this.http = new HttpClient(config);
@@ -75,7 +76,7 @@ export class SereniBaseClient {
     this.viewService = new ViewService(this.http);
     this.automationService = new AutomationService(this.http);
     this.constraintService = new TableConstraintService(this.http);
-    this.admin = new AdminService(this.http);
+    this.transferService = new TransferService(this.http);
 
     // Set up service injection for delegation
     this.userService.setWorkspaceService(this.workspace);
@@ -131,5 +132,6 @@ export * from './client/http-client';
 export * from './services/auth-service';
 export * from './services/automation-service';
 export * from './services/table-constraint-service';
+export * from './services/transfer-service';
 
 export default SereniBaseClient;

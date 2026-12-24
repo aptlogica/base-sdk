@@ -196,6 +196,16 @@ describe('HttpClient', () => {
       expect((err as any).details).toEqual({ foo: 1 });
       expect((err as any).status).toBe(400);
     });
+    it('should keep the list in data that comes with an error', () => {
+      const error = { response: { data: { error: { message: 'invalid', code: 'E' }, data: ['p1', 'p2'] }, status: 400 } };
+      expect(((client as any).formatError(error) as any).data).toEqual(['p1', 'p2']);
+    });
+    it('request answers the whole response, with its status', async () => {
+      mockAxiosInstance.request.mockResolvedValueOnce({ status: 202, data: 'x', headers: {} });
+      const res = await client.request({ method: 'GET', url: '/a' });
+      expect(mockAxiosInstance.request).toHaveBeenCalledWith({ method: 'GET', url: '/a' });
+      expect(res.status).toBe(202);
+    });
     it('should return error as-is if no response data', () => {
       const error = { foo: 1 };
       expect((client as any).formatError(error)).toBe(error);

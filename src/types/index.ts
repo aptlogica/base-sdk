@@ -79,4 +79,5 @@ export type {
   PrimaryKeyViolation,
 } from './table';
 export * from './automation';
+export * from './transfer';
 export * from './table-constraint';
