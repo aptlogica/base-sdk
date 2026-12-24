@@ -11,13 +11,23 @@ export type CsvDelimiter = 'comma' | 'semicolon' | 'tab' | 'pipe';
 
 export type TransferJobStatus = 'queued' | 'running' | 'completed' | 'failed' | 'expired';
 
-/** One condition of a row filter. `column` is the id of the field. */
+/**
+ * One condition of a row filter, as the filter builder of a table view makes it. `column` is the id of the field.
+ * The operators are the ones of the field type (for a lookup with a `lookup_type`, the ones of that type). A link is
+ * compared by the names of its linked rows; the value of a multi-select, link or list lookup is a JSON list of names.
+ * A date is filtered with `range` and a value `{"from":"YYYY-MM-DD","to":"YYYY-MM-DD"}` (a blank `to` is the day of `from`).
+ */
 export interface ExportFilterCondition {
   column: string;
   operator: string;
   value: string;
   /** Joins this condition to the ones before it; the first condition has none */
   logic?: 'AND' | 'OR';
+  /**
+   * The time zone of the user (an IANA name such as "Asia/Kolkata"). A lookup of a date is filtered by the day each
+   * value falls on in this zone, as a table view does in the browser; UTC when it is not given.
+   */
+  time_zone?: string;
 }
 
 export interface ExportBaseOptions {
@@ -36,12 +46,29 @@ export interface ExportBaseOptions {
   filters?: Record<string, ExportFilterCondition[]>;
 }
 
+/**
+ * The type a lookup is filtered as, from the field it shows; it then takes the operators of that type. A lookup of any
+ * other field has none and is compared as a list of texts, like a link. A lookup of an attachment or a date time cannot
+ * be filtered, so it is not listed.
+ */
+export type ExportLookupType = 'date' | 'time' | 'percent' | 'multiSelect' | 'user' | 'json';
+
 /** A field of a table that a row filter can use */
 export interface ExportFieldInfo {
   id: string;
   title: string;
   uidt: string;
+  /** The choices of a select or multi-select field, or of the multi-select a lookup shows */
   options?: string[];
+  /** A link: the title of the table it points at */
+  linked_table?: string;
+  /** A link: the id of that table, and the column of it the link shows (to pick a linked row by name) */
+  linked_table_id?: string;
+  display_column_id?: string;
+  /** A lookup: what it shows, as "Table.Field" */
+  lookup_of?: string;
+  /** A lookup: the type it is filtered as (see ExportLookupType) */
+  lookup_type?: ExportLookupType;
 }
 
 export interface ExportTableInfo {
