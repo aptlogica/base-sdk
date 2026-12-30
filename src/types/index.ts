@@ -77,6 +77,13 @@ export type {
   PrimaryKeyColumn,
   UpdatePrimaryKey,
   PrimaryKeyViolation,
+  SplitTableRequest,
+  SplitTableFilterCondition,
+  MergeMatch,
+  MergeTableInput,
+  MergeTablesRequest,
+  MergePreviewColumn,
+  MergePreviewResponse,
 } from './table';
 export * from './automation';
 export * from './transfer';

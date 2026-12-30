@@ -376,3 +376,97 @@ export interface FuzzyDuplicationRequest {
   deduplication_mode?: 'automatic' | 'manual';
   row_actions?: Record<string, 'keep' | 'delete' | 'clear' | 'none'>;
 }
+
+// ============ SPLIT TABLE ============
+
+export interface SplitTableFilterCondition {
+  /** Column id */
+  column: string;
+  /** An operator word, e.g. "is equal", "contains" */
+  operator: string;
+  value: string;
+  logic?: 'AND' | 'OR';
+}
+
+/** Split rows or columns off a table into a new table */
+export interface SplitTableRequest {
+  kind: 'rows' | 'columns';
+  /** 3 to 50 characters. Left out, the server uses the next free name: "<table> – split 1", "<table> – split 2" … */
+  new_table_title?: string;
+  /** Preview only: just give or check the name of the new table, without reading any rows */
+  name_only?: boolean;
+  /** Rows: which rows go to the new table */
+  filter?: { conditions: SplitTableFilterCondition[] };
+  /** Columns: which columns go to the new table */
+  column_ids?: string[];
+  /** Columns: copy the values too (default true) */
+  include_data?: boolean;
+  /** Take what is split off out of the source table (default true) */
+  remove_from_source?: boolean;
+}
+
+
+// ============ MERGE TABLES ============
+
+/** How the rows of the two tables are put together in a columns merge */
+export interface MergeMatch {
+  /** "position" (default): first row with first row, second with second… "column": rows with the same value in two columns go together */
+  mode?: 'position' | 'column';
+  /** Field of the base table that is compared (mode "column") */
+  base_column_id?: string;
+  /** Field of the other table that is compared with it (mode "column") */
+  column_id?: string;
+}
+
+/** One table that takes part in a merge */
+export interface MergeTableInput {
+  table_id: string;
+  /** Rows of this table that are merged (default: all) */
+  filter?: { conditions: SplitTableFilterCondition[] };
+  /** Fields that are merged (default: all that can be merged); for a columns merge, the fields brought in */
+  column_ids?: string[];
+  /** Rows merge: field id -> id of the base field it goes to, "new" or "skip" */
+  column_map?: Record<string, string>;
+}
+
+export interface MergeTablesRequest {
+  kind: 'rows' | 'columns';
+  /** Every table that is merged, this table included */
+  tables: MergeTableInput[];
+  /** Name of the new table (3 to 50 characters). Left out, the server uses the next free one: "<table> – merged 1", "<table> – merged 2" … */
+  new_table_title?: string;
+  /** Preview only: just give or check the name of the new table, without reading any rows */
+  name_only?: boolean;
+  /** Merge into one of `tables` (it keeps its rows) instead of a new table */
+  target_table_id?: string;
+  /** Columns merge: how the rows of the two tables are put together (default: by position) */
+  match?: MergeMatch;
+  /** Columns merge: "keep" (default, all rows of the base table), "drop" (only rows that have a partner) or "all" (all rows of both tables); "drop" and "all" need a new table */
+  unmatched?: 'keep' | 'drop' | 'all';
+  /** Delete what was merged from the tables it came from (never from the target) */
+  delete_data?: boolean;
+}
+
+export interface MergePreviewColumn {
+  id: string;
+  title: string;
+  uidt: string;
+  from_table: string;
+  new: boolean;
+}
+
+export interface MergePreviewResponse {
+  kind: 'rows' | 'columns';
+  result: {
+    title: string;
+    existing: boolean;
+    column_count: number;
+    row_count: number;
+    added_rows: number;
+    columns: MergePreviewColumn[];
+    sample_rows: Array<Record<string, unknown>>;
+    sample_row_tables: string[];
+  };
+  errors: string[];
+  warnings: string[];
+}

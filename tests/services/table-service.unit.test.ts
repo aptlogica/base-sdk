@@ -30,6 +30,26 @@ describe('TableService', () => {
     service.create(params as any);
     expect(mockHttpClient.post).toHaveBeenCalledWith('/table/create', params);
   });
+  it('should call http.post on splitPreview', () => {
+    const params = { kind: 'rows', new_table_title: 'T' };
+    service.splitPreview('tid', params as any);
+    expect(mockHttpClient.post).toHaveBeenCalledWith('/table/tid/split/preview', params);
+  });
+  it('should call http.post on split', () => {
+    const params = { kind: 'columns', new_table_title: 'T', column_ids: ['c1'], remove_from_source: false };
+    service.split('tid', params as any);
+    expect(mockHttpClient.post).toHaveBeenCalledWith('/table/tid/split', params);
+  });
+  it('should call http.post on mergePreview', () => {
+    const params = { kind: 'rows', tables: [{ table_id: 'a' }, { table_id: 'b' }], new_table_title: 'C' };
+    service.mergePreview('tid', params as any);
+    expect(mockHttpClient.post).toHaveBeenCalledWith('/table/tid/merge/preview', params);
+  });
+  it('should call http.post on merge', () => {
+    const params = { kind: 'columns', tables: [{ table_id: 'a' }, { table_id: 'b' }], target_table_id: 'a' };
+    service.merge('tid', params as any);
+    expect(mockHttpClient.post).toHaveBeenCalledWith('/table/tid/merge', params);
+  });
   it('should call http.get on getPrimaryKey', () => {
     service.getPrimaryKey('tid');
     expect(mockHttpClient.get).toHaveBeenCalledWith('/table/tid/primary-key');

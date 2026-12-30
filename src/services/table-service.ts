@@ -37,6 +37,38 @@ export class TableService {
     }
 
     /**
+     * Preview a table split: the new table's sample rows, counts, warnings and errors. Nothing is written.
+     * POST /table/:id/split/preview
+     */
+    splitPreview(id: string, params: types.SplitTableRequest) {
+        return this.http.post(`/table/${id}/split/preview`, params);
+    }
+
+    /**
+     * Split rows or columns of a table off into a new table
+     * POST /table/:id/split
+     */
+    split(id: string, params: types.SplitTableRequest) {
+        return this.http.post(`/table/${id}/split`, params);
+    }
+
+    /**
+     * Preview a merge of tables: the target's columns, counts and sample rows, warnings and errors. Nothing is written.
+     * POST /table/:id/merge/preview
+     */
+    mergePreview(id: string, params: types.MergeTablesRequest) {
+        return this.http.post(`/table/${id}/merge/preview`, params);
+    }
+
+    /**
+     * Merge tables into a new table or into one of them
+     * POST /table/:id/merge
+     */
+    merge(id: string, params: types.MergeTablesRequest) {
+        return this.http.post(`/table/${id}/merge`, params);
+    }
+
+    /**
      * Get table by ID
      * GET /table/:id
      */
